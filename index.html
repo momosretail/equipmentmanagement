@@ -2206,6 +2206,8 @@
                 : (st.sub ? `<div class="ldg-sub">${escText(st.sub)}</div>` : '');
             const link = /^https?:\/\//i.test(item.docUrl || '')
                 ? `<a href="${escAttr(item.docUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-size:12px;">📎 보증서·영수증</a>` : '';
+            const alink = /^https?:\/\//i.test(item.approvalUrl || '')
+                ? `<a href="${escAttr(item.approvalUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-size:12px;">📝 구매 결재문서</a>` : '';
             return `
       <tr>
         <td><div style="font-weight:600;">${escText(item.device)}</div>${item.model ? `<div class="ldg-sub">${escText(item.model)}</div>` : ''}</td>
@@ -2216,7 +2218,7 @@
         <td><span class="ldg-badge" style="color:${st.color};border-color:${st.border};">${st.label}${st.sub && item.warrantyEnd ? ' · ' + st.sub : ''}</span>${endHtml}</td>
         <td style="max-width:260px;">${item.warrantyTerms ? `<div style="white-space:pre-wrap;">${escText(item.warrantyTerms)}</div>` : '<span class="date-empty">-</span>'}
           ${item.asContact ? `<div class="ldg-sub">A/S ${escText(item.asContact)}</div>` : ''}</td>
-        <td style="max-width:220px;">${item.note ? `<div style="white-space:pre-wrap;color:var(--muted);">${escText(item.note)}</div>` : ''}${link ? `<div style="margin-top:4px;">${link}</div>` : ''}</td>
+        <td style="max-width:220px;">${item.note ? `<div style="white-space:pre-wrap;color:var(--muted);">${escText(item.note)}</div>` : ''}${alink ? `<div style="margin-top:4px;">${alink}</div>` : ''}${link ? `<div style="margin-top:4px;">${link}</div>` : ''}</td>
         <td style="white-space:nowrap;text-align:right;">
           <button onclick="openLedgerModal(${item.id})" style="font-size:11px;color:#1f6eb7;background:#fff;border:1px solid #b8cceb;border-radius:5px;padding:2px 7px;cursor:pointer;margin-right:4px;">수정</button>
           <button onclick="deleteLedger(${item.id})" style="font-size:11px;color:#c0392b;background:#fff;border:1px solid #f0bdb6;border-radius:5px;padding:2px 7px;cursor:pointer;">삭제</button>
@@ -2295,8 +2297,10 @@
       <textarea class="l-in" id="l-terms" placeholder="예: 컴프레서 5년, 부품 1년 / 소모품 제외">${escText(item ? item.warrantyTerms : '')}</textarea>
       <label>A/S 연락처</label>
       <input type="text" class="l-in" id="l-contact" value="${v('asContact')}" placeholder="업체명·전화번호">
-      <label>보증서·영수증 링크</label>
-      <input type="text" class="l-in" id="l-doc" value="${v('docUrl')}" placeholder="https:// (구글 드라이브 링크)">
+      <label>구매 결재문서 링크 (네이버웍스 전자결재)</label>
+      <input type="text" class="l-in" id="l-approval" value="${v('approvalUrl')}" placeholder="https:// (구매 요청 결재문서 링크)">
+      <label>보증서·영수증 링크 (네이버웍스 드라이브 등)</label>
+      <input type="text" class="l-in" id="l-doc" value="${v('docUrl')}" placeholder="https://">
       <label>비고</label>
       <textarea class="l-in" id="l-note" placeholder="비고">${escText(item ? item.note : '')}</textarea>
       <div class="modal-btns">
@@ -2353,7 +2357,8 @@
             return;
         }
         const doc = val('l-doc');
-        if (doc && !/^https?:\/\//i.test(doc)) {
+        const approval = val('l-approval');
+        if ((doc && !/^https?:\/\//i.test(doc)) || (approval && !/^https?:\/\//i.test(approval))) {
             showToast('링크는 http:// 또는 https:// 로 시작해야 합니다.');
             return;
         }
@@ -2375,6 +2380,7 @@
             warrantyTerms: val('l-terms'),
             asContact: val('l-contact'),
             docUrl: doc,
+            approvalUrl: approval,
             note: val('l-note')
         };
         if (id) {
